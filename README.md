@@ -429,7 +429,6 @@ df = df[df["pm25"] >= 0].reset_index(drop=True)             # 134 -> 130
 
 `.to_numpy()` jest konieczne – bez niego pandas dopasowuje kolumny po nazwach i zamiana „odwraca się” z powrotem. Po czyszczeniu `lat` mieści się w 50,62–50,77, a `pm25` w 9,2–35,3 µg/m³.
 
-> 📸 **Screenshot `img/a3_czyszczenie.png`** – aplikacja, strona *Część A*, zakładka **1. Dane i czyszczenie**: widoczny raport czyszczenia (145 → 140 → 134 → 130) i podgląd surowych danych.
 
 ![Raport czyszczenia danych](img/a3_czyszczenie.png)
 
@@ -441,7 +440,6 @@ sensors = gpd.GeoDataFrame(df, geometry=gpd.points_from_xy(df["lon"], df["lat"])
 
 Wynik: 130 punktów, CRS EPSG:4326, `total_bounds` = [17.79, 50.62, 18.02, 50.77] – wszystkie czujniki leżą w Opolu.
 
-> 📸 **Screenshot `img/a4_czujniki.png`** – notatnik `lab_geopandas.ipynb`, komórka `sensors.explore(column="pm25", …)`: interaktywna mapa czujników pokolorowanych wg PM2.5.
 
 ![Czujniki PM2.5 na mapie](img/a4_czujniki.png)
 
@@ -460,7 +458,6 @@ Porównanie układów na odcinku Gdańsk – Zakopane (punkt odniesienia: odleg�
 
 Merkator rozciąga odległości o czynnik 1/cos(φ) ≈ 1,62 dla szerokości Polski. Zasada: **przechowuj w EPSG:4326, licz w układzie metrycznym właściwym dla obszaru (EPSG:2180), wyświetlaj w czym chcesz** – EPSG:3857 służy do kafli mapy, nie do pomiarów.
 
-> 📸 **Screenshot `img/a5_uklady.png`** – aplikacja, zakładka **2. Układy współrzędnych**: tabela Gdańsk – Zakopane z błędami procentowymi.
 
 ![Porównanie układów współrzędnych](img/a5_uklady.png)
 
@@ -468,7 +465,6 @@ Merkator rozciąga odległości o czynnik 1/cos(φ) ≈ 1,62 dla szerokości Pol
 
 Dzielnice wczytano `gpd.read_file` (29 poligonów, EPSG:4326) i od razu przeliczono do EPSG:2180. Powierzchnia miasta: **148,8 km²**; największa dzielnica to Czarnowąsy (14,1 km²), najmniejsza – Borki (0,66 km²).
 
-> 📸 **Screenshot `img/a6_dzielnice.png`** – notatnik, wykres matplotlib *„Opole districts by area [km²]”* (dzielnice w odcieniach niebieskiego).
 
 ![Dzielnice Opola wg powierzchni](img/a6_dzielnice.png)
 
@@ -484,7 +480,6 @@ Dzielnice z najgorszym powietrzem (tylko te z ≥ 3 czujnikami – średnia z je
 | Śródmieście | 26,8 | 7 |
 | Zaodrze | 22,5 | 6 |
 
-> 📸 **Screenshot `img/a7_kartogram_pm25.png`** – aplikacja, zakładka **3. Dzielnice**: kartogram średniego PM2.5 (5 klas kwantylowych, szare dzielnice bez czujników) i tabela najgorszych dzielnic.
 
 ![Kartogram PM2.5 w dzielnicach](img/a7_kartogram_pm25.png)
 
@@ -500,7 +495,6 @@ Dzielnice z najgorszym powietrzem (tylko te z ≥ 3 czujnikami – średnia z je
 | część miasta w zasięgu 500 m od szkoły | 9,5% |
 | szkoły z czujnikiem w promieniu 1500 m | 19 (wszystkie) |
 
-> 📸 **Screenshot `img/a8_bufory.png`** – aplikacja, zakładka **4. Szkoły** (promień 500 m) albo notatnik, mapa wielowarstwowa: dzielnice (szare), bufory 500 m (pomarańczowe), czujniki (czarne punkty).
 
 ![Bufory 500 m wokół szkół](img/a8_bufory.png)
 
@@ -514,7 +508,6 @@ summary.to_crs("EPSG:4326").to_file(out / "pm25_districts.geojson", driver="GeoJ
 
 Kontrola: `list_layers` pokazuje dwie warstwy (`districts`, `sensors`), a wczytana z powrotem warstwa ma 29 wierszy i CRS EPSG:2180.
 
-> 📸 **Screenshot `img/a9_qgis.png`** – QGIS po przeciągnięciu `wyniki/pm25.gpkg`: panel warstw z `districts` i `sensors`, dzielnice pokolorowane wg `pm25_mean`, na wierzchu czujniki.
 
 ![Wyniki części A w QGIS](img/a9_qgis.png)
 
@@ -554,7 +547,6 @@ Raster nie przechowuje współrzędnych każdego piksela – tylko macierz `T`, 
 
 Odwrotnie, `~T * (x, y)` daje (kolumna, wiersz), a `src.index(x, y)` – (wiersz, kolumna). Rynek wypada w pikselu (wiersz 1398, kolumna 1208): Red = 0,059, NIR = 0,068 – bruk, nie zieleń. Kliknięcie na mapie zawsze daje WGS 84, więc w ogólnym przypadku punkt trzeba najpierw przeliczyć do układu rastra (`rasterio.warp.transform`). Pojedynczy piksel i fragment rastra odczytano oknem (`Window`), bez wczytywania całego pliku.
 
-> 📸 **Screenshot `img/b2_piksel.png`** – aplikacja, strona *Część B*, zakładka **1. Raster i transformacja**: metryki rastra, macierz transformacji, wartości Red/NIR/NDVI dla klikniętego punktu (najlepiej kliknąć teren zielony, np. park lub las) oraz podgląd okna 200 × 200 px.
 
 ![Transformacja afiniczna i odczyt piksela](img/b2_piksel.png)
 
@@ -571,7 +563,6 @@ Demonstracja klasycznej pułapki:
 | tablica maskowana (`filled=False`) | 0,0708 |
 | `np.mean` (0 jako nodata) | 0,0291 ← zaniżona ponad dwukrotnie |
 
-> 📸 **Screenshot `img/b3_nodata.png`** – aplikacja, zakładka **2. Nodata i reprojekcja**, górna część: cztery metryki (udział NaN, mean, nanmean, mean z 0 jako nodata – z czerwonym wskaźnikiem błędu).
 
 ![Pułapka nodata](img/b3_nodata.png)
 
@@ -579,7 +570,6 @@ Demonstracja klasycznej pułapki:
 
 Oba pasma przeniesiono na nową, kwadratową siatkę 10 m w EPSG:2180 (`calculate_default_transform` + `reproject`, resampling dwuliniowy – dane ciągłe; dla danych kategorycznych użyłoby się `nearest`). Nowa siatka: 2252 × 1940 px, piksel 10 × 10 m; **2,9%** pikseli to NaN – narożniki, bo prostokąt w stopniach jest w PUWG 1992 lekko obrócony.
 
-> 📸 **Screenshot `img/b4_reprojekcja.png`** – aplikacja, zakładka **2. Nodata i reprojekcja**, dolna część: trzy panele – EPSG:4326, EPSG:2180 (10 m) z pustymi narożnikami, raster przycięty do miasta.
 
 ![Reprojekcja rastra](img/b4_reprojekcja.png)
 
@@ -599,11 +589,9 @@ NDVI na siatce 10 m: od **−0,64** do **0,93**, średnia 0,53 (w granicach mias
 | rzadka roślinność | 0,2 – 0,5 | 45,84 km² | 30,8% |
 | gęsta roślinność | > 0,5 | 79,87 km² | 53,7% |
 
-> 📸 **Screenshot `img/b5_ndvi.png`** – notatnik `lab_rasterio.ipynb`, krok B5: mapa NDVI (RdYlGn) z granicami dzielnic i histogram z liniami progów 0 / 0,2 / 0,5.
 
 ![Mapa i histogram NDVI](img/b5_ndvi.png)
 
-> 📸 **Screenshot `img/b5_klasy_app.png`** – aplikacja, zakładka **3. NDVI**: mapa z nakładką NDVI, suwaki progów klasyfikacji i tabela klas (ha, km², udział).
 
 ![Klasyfikacja NDVI w aplikacji](img/b5_klasy_app.png)
 
@@ -620,7 +608,6 @@ Dzielnice zrasteryzowano jednorazowo na siatkę NDVI (`rasterio.features.rasteri
 | Śródmieście | 0,369 | 28% |
 | Stare Miasto | **0,362** | 31% |
 
-> 📸 **Screenshot `img/b6_ndvi_dzielnice.png`** – aplikacja, zakładka **4. Dzielnice: NDVI × PM2.5**, górna część: kartogram średniego NDVI i tabela dzielnic (z kolumną `coverage`).
 
 ![Średnie NDVI w dzielnicach](img/b6_ndvi_dzielnice.png)
 
@@ -633,14 +620,12 @@ Dzielnice zrasteryzowano jednorazowo na siatkę NDVI (`rasterio.features.rasteri
 
 Związek z zielenią jest słaby; PM2.5 znacznie lepiej tłumaczy położenie względem centrum. Nadodrze i Zaodrze są zielone (wyspa Bolko, tereny nad Odrą), ale leżą blisko centrum i mają wysokie PM2.5.
 
-> 📸 **Screenshot `img/b6_ndvi_pm25.png`** – aplikacja, zakładka **4. Dzielnice: NDVI × PM2.5**, dolna część: trzy metryki korelacji i dwa wykresy punktowe (NDVI × PM2.5 oraz odległość od Rynku × PM2.5).
 
 ![NDVI i odległość od centrum a PM2.5](img/b6_ndvi_pm25.png)
 (img/b6_pm25.png)
 
 **Zieleń wokół szkół.** Bufory 500 m nachodzą na siebie, więc rasteryzacja do jednej tablicy nie zadziała – użyto `mask` w pętli. Średnie NDVI w buforach: od 0,29 (PSP nr 1, centrum) do 0,63 (PSP nr 31); średnio 0,47.
 
-> 📸 **Screenshot `img/b6_szkoly.png`** – aplikacja, zakładka **5. Szkoły**: tabela szkół od najmniej zielonego otoczenia i mapa buforów pokolorowanych wg NDVI.
 
 ![NDVI wokół szkół](img/b6_szkoly.png)
 
@@ -648,7 +633,6 @@ Związek z zielenią jest słaby; PM2.5 znacznie lepiej tłumaczy położenie wz
 
 NDVI zapisano jako GeoTIFF `wyniki/ndvi_2180.tif` (EPSG:2180, piksel 10 m, float32, nodata = NaN, kompresja deflate, kafelkowanie 256 × 256, opis pasma). Wyniki wektorowe dopisano do `pm25.gpkg` jako nowe warstwy – plik ma teraz 4 warstwy: `districts`, `sensors`, `districts_ndvi`, `schools_ndvi`.
 
-> 📸 **Screenshot `img/b7_qgis.png`** – QGIS: warstwa `ndvi_2180.tif` (symbolizacja *Singleband pseudocolor*, RdYlGn) z nałożonymi granicami `districts_ndvi`; w panelu warstw widoczne wszystkie 4 warstwy GeoPackage – raster i wektory powinny idealnie na siebie nachodzić.
 
 ![Wyniki części B w QGIS](img/b7_qgis.png)
 
@@ -665,7 +649,6 @@ Aplikacja wielostronicowa (`st.navigation`) z dwiema stronami odpowiadającymi c
 
 Elementy interaktywne: odczyt piksela kliknięciem na mapie, suwaki progów klasyfikacji NDVI (z kontrolą kolejności), pobieranie NDVI jako GeoTIFF, zapis wszystkich wyników do `wyniki/`. Do wyświetlenia na mapie internetowej NDVI jest przeliczany do EPSG:3857 – zgodnie z zasadą z A5 (wyświetlaj w czym chcesz, licz w EPSG:2180).
 
-> 📸 **Screenshot `img/app_strona_glowna.png`** – całe okno aplikacji ze stroną *Część A*: widoczny panel boczny z nawigacją między stronami i parametrami.
 
 ![Aplikacja Streamlit – część A](img/app_strona_glowna.png)
 
